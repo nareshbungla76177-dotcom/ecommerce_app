@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>My Products</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+body{
+    font-family: Arial;
+    background:#f3f4f6;
+    padding:12px;
+}
+
+/* header */
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+/* filter icon */
+.filter-btn{
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    border:1px solid #ccc;
+    background:white;
+    font-size:18px;
+}
+
+/* popup */
+#filterMenu{
+    position:absolute;
+    right:14px;
+    margin-top:6px;
+    background:white;
+    padding:10px;
+    border-radius:14px;
+    box-shadow:0 10px 30px rgba(0,0,0,.2);
+    display:none;
+}
+
+#filterMenu div{
+    padding:8px;
+    border-radius:8px;
+    cursor:pointer;
+}
+#filterMenu div:hover{
+    background:#eee;
+}
+
+/* card */
+.product-card{
+    background:white;
+    border-radius:16px;
+    padding:12px;
+    margin-top:10px;
+    display:flex;
+    gap:12px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.08);
+}
+
+/* image */
+.product-card img{
+    width:90px;
+    height:90px;
+    border-radius:14px;
+    object-fit:cover;
+    background:#ddd;
+}
+
+/* text */
+.name{
+    font-size:17px;
+    font-weight:700;
+}
+
+.small{
+    color:#666;
+    font-size:13px;
+}
+
+/* badge */
+.badge{
+    background:#ef4444;
+    color:white;
+    padding:3px 7px;
+    border-radius:8px;
+    font-size:11px;
+}
+
+/* buttons */
+.actions a{
+    text-decoration:none;
+    padding:6px 10px;
+    border-radius:10px;
+    font-size:13px;
+    margin-left:4px;
+}
+
+.view{ background:#2563eb; color:white;}
+.edit{ background:#10b981; color:white;}
+.delete{ background:#ef4444; color:white;}
+
+/* responsive */
+@media (orientation:landscape){
+    .product-card{ flex-direction:row; }
+}
+@media (orientation:portrait){
+    .product-card{ flex-direction:row; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h2>📦 My Products</h2>
+
+    <button class="filter-btn" onclick="toggleMenu()">▾</button>
+</div>
+
+<!-- FILTER MENU -->
+<div id="filterMenu">
+    <div onclick="sort('new')">🆕 Newest First</div>
+    <div onclick="sort('old')">📜 Oldest First</div>
+    <div onclick="sort('price_low')">⬇ Price Low → High</div>
+    <div onclick="sort('price_high')">⬆ Price High → Low</div>
+    <div onclick="sort('az')">🔤 A → Z</div>
+    <div onclick="sort('za')">🔡 Z → A</div>
+</div>
+
+
+{% for p in products %}
+
+<div class="product-card">
+
+    {% if p.images.first %}
+        <img src="{{ p.images.first.image.url }}">
+    {% else %}
+        <img src="/static/images/no-image.png">
+    {% endif %}
+
+    <div style="flex:1;">
+        <div class="name">
+            {{ p.name }}
+
+            {% if not p.is_active %}
+                <span class="badge">Out of Stock</span>
+            {% endif %}
+        </div>
+
+        <div class="small">₹ {{ p.price }}</div>
+        <div class="small">Qty: {{ p.quantity }}</div>
+
+        <br>
+
+        <div class="actions">
+            <a class="view" href="{% url 'product_detail' p.id %}">View</a>
+            <a class="edit" href="{% url 'product_edit' p.id %}">Edit</a>
+
+            <a class="delete"
+               onclick="return confirm('Delete? Admin can recover for 30 days.');"
+               href="{% url 'delete_product' p.id %}">
+               Delete
+            </a>
+        </div>
+    </div>
+</div>
+
+{% empty %}
+<p>No products yet.</p>
+{% endfor %}
+
+<script>
+
+function toggleMenu(){
+    let m = document.getElementById("filterMenu");
+    m.style.display = (m.style.display === "block") ? "none" : "block";
+}
+
+function sort(v){
+    window.location = "?sort="+v;
+}
+
+</script>
+
+</body>
+</html>

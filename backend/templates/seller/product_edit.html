@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Edit Product</title>
+
+<style>
+body{font-family:Arial;padding:14px;background:#f5f6fa;}
+.card{background:white;padding:14px;border-radius:14px;box-shadow:0 10px 25px rgba(0,0,0,.08);}
+input, textarea{width:100%;padding:10px;border-radius:10px;border:1px solid #ccc;margin-bottom:10px;}
+button{width:100%;padding:12px;background:#2563eb;color:white;border:none;border-radius:12px;font-size:16px;}
+</style>
+</head>
+
+<body>
+
+<h2>Edit Product</h2>
+
+<div class="card">
+
+<form method="POST">
+{% csrf_token %}
+
+<input name="name" value="{{ product.name }}" required>
+
+<input type="number" name="price" value="{{ product.price }}" required>
+
+<input type="number" name="quantity" value="{{ product.quantity }}" required>
+
+<textarea name="description">{{ product.description }}</textarea>
+
+<input name="raw_material" value="{{ product.raw_material }}">
+
+<button type="submit">Save Changes</button>
+
+</form>
+
+</div>
+
+</body>
+</html>

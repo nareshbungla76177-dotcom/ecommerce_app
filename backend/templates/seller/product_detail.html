@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Product Detail</title>
+
+<style>
+body{font-family:Arial;padding:14px;background:#f5f6fa;}
+.card{background:white;padding:14px;border-radius:14px;box-shadow:0 10px 25px rgba(0,0,0,.08);}
+label{font-weight:bold;}
+.btn{display:block;width:100%;text-align:center;background:#2563eb;color:white;padding:10px;border-radius:12px;text-decoration:none;margin-top:10px;}
+</style>
+</head>
+
+<body>
+
+<h2>{{ product.name }}</h2>
+
+<div class="card">
+
+<p><label>Price:</label> ₹ {{ product.price }}</p>
+<p><label>Quantity:</label> {{ product.quantity }}</p>
+<p><label>Description:</label> {{ product.description }}</p>
+<p><label>Raw Material:</label> {{ product.raw_material }}</p>
+
+<a class="btn" href="{% url 'product_edit' product.id %}">✏ Edit Product</a>
+
+</div>
+
+</body>
+</html>

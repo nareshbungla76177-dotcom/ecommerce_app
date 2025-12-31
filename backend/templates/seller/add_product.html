@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+
+<title>Add Product</title>
+
+<style>
+
+body{
+    font-family: Arial;
+    padding:14px;
+    background:#f5f6fa;
+}
+
+.card{
+    background:white;
+    padding:16px;
+    border-radius:18px;
+    box-shadow:0 10px 25px rgba(0,0,0,.08);
+}
+
+h2{
+    text-align:center;
+    margin-top:6px;
+}
+
+/* image list */
+.image-list{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:center;
+}
+
+/* small preview box */
+.img-container{
+    position:relative;
+    cursor:grab;
+}
+
+.preview-img{
+    width:95px;
+    height:95px;
+    border-radius:14px;
+    object-fit:cover;
+    border:1px solid #ddd;
+}
+
+/* ADD + BOX */
+.add-box{
+    width:95px;
+    height:95px;
+    border:2px dashed #9aa0b5;
+    border-radius:14px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:40px;
+    color:#666;
+    background:#fafafa;
+    cursor:pointer;
+}
+
+/* delete button  ×  */
+.delete-btn{
+    position:absolute;
+    top:-6px;
+    right:-6px;
+    width:22px;
+    height:22px;
+    border-radius:50%;
+    background:#ff3b30;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:15px;
+    font-weight:bold;
+}
+
+/* FULL SCREEN VIEW */
+.viewer{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.92);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:999;
+}
+
+.viewer img{
+    max-width:96%;
+    max-height:96%;
+    border-radius:14px;
+}
+
+/* input styles */
+input, textarea{
+    width:100%;
+    padding:10px;
+    border-radius:10px;
+    border:1px solid #ccc;
+    margin-top:4px;
+}
+
+button[type=submit]{
+    width:100%;
+    padding:12px;
+    background:#2563eb;
+    color:white;
+    border:none;
+    border-radius:12px;
+    font-size:17px;
+}
+
+/* bottom sheet */
+.sheet{
+    position:fixed;
+    left:0; right:0; bottom:0;
+    background:white;
+    padding:18px;
+    border-top-left-radius:22px;
+    border-top-right-radius:22px;
+    box-shadow:0 -10px 30px rgba(0,0,0,.35);
+    display:none;
+}
+
+.sheet button{
+    width:100%;
+    padding:12px;
+    border-radius:12px;
+    border:none;
+    color:white;
+    font-size:17px;
+    margin-top:8px;
+}
+
+.progress{display:none; height:10px; background:#ddd; border-radius:10px;}
+.progress-inner{height:10px; width:0%; background:#2563eb; border-radius:10px;}
+
+</style>
+</head>
+
+<body>
+
+<h2>Add Product</h2>
+
+<div class="card">
+
+<form id="productForm" method="POST" enctype="multipart/form-data">
+{% csrf_token %}
+
+<label style="display:block; text-align:center; font-weight:600;">
+    Upload Images (1 to 5)
+</label>
+
+<div class="image-list" id="previewBox">
+    <div class="add-box" onclick="openSheet()">+</div>
+</div>
+
+<!-- REAL INPUTS -->
+<input type="file" id="gallery" name="images" accept="image/*" multiple hidden>
+<input type="file" id="camera"  name="images" accept="image/*" capture="environment" multiple hidden>
+
+<div class="progress"><div id="progressBar" class="progress-inner"></div></div>
+
+<br>
+
+<label>Product Name</label>
+<input name="name" required>
+
+<label>Price</label>
+<input type="number" name="price" required>
+
+<label>Quantity</label>
+<input type="number" name="quantity" required>
+
+<label>Description</label>
+<textarea name="description" required></textarea>
+
+<label>Raw Material</label>
+<input name="raw_material">
+
+<br>
+<button type="submit">Save Product</button>
+
+</form>
+</div>
+
+<!-- FULL VIEW -->
+<div class="viewer" id="viewer" onclick="closeViewer()">
+    <img id="viewerImg">
+</div>
+
+<!-- BOTTOM SHEET -->
+<div class="sheet" id="sheet">
+
+<button onclick="pickCamera()" style="background:#2563eb">📷 Camera</button>
+<button onclick="pickGallery()" style="background:#2563eb">🖼 Gallery</button>
+<button onclick="closeSheet()" style="background:#ef4444">× Close</button>
+
+</div>
+
+<script>
+
+let files = [];
+let hashes = [];
+
+/* -------- Sheet ---------- */
+function openSheet(){ sheet.style.display="block"; }
+function closeSheet(){ sheet.style.display="none"; }
+function pickCamera(){ closeSheet(); camera.click(); }
+function pickGallery(){ closeSheet(); gallery.click(); }
+
+/* hash to stop duplicates */
+function hashFile(f){ return f.name + f.size; }
+
+/* handle images */
+function handleFiles(list){
+
+for(let file of list){
+
+    if(files.length >= 5){
+        alert("Max 5 images allowed");
+        return;
+    }
+
+    let h = hashFile(file);
+
+    if(hashes.includes(h)){
+        alert("Duplicate image blocked");
+        return;
+    }
+
+    hashes.push(h);
+    files.push(file);
+
+    let reader = new FileReader();
+
+    reader.onload = e=>{
+        let div = document.createElement("div");
+        div.className="img-container";
+        div.draggable=true;
+
+        div.innerHTML = `
+            <img src="${e.target.result}" class="preview-img" onclick="openViewer('${e.target.result}')">
+            <div class="delete-btn" onclick="removeImg('${h}', this)">×</div>
+        `;
+
+        previewBox.insertBefore(div, previewBox.firstChild);
+    };
+
+    reader.readAsDataURL(file);
+}
+
+}
+
+gallery.onchange = e=> handleFiles(e.target.files);
+camera .onchange = e=> handleFiles(e.target.files);
+
+/* delete image */
+function removeImg(h, el){
+    let i = hashes.indexOf(h);
+    hashes.splice(i,1);
+    files.splice(i,1);
+    el.parentElement.remove();
+}
+
+/* full view */
+function openViewer(src){
+    viewerImg.src = src;
+    viewer.style.display="flex";
+}
+
+function closeViewer(){
+    viewer.style.display="none";
+}
+
+/* submit */
+productForm.onsubmit = e=>{
+    
+
+    if(files.length === 0){
+        alert("कम से कम 1 image चाहिए");
+        return;
+    }
+
+    let fd = new FormData(productForm);
+    files.forEach(f=> fd.append("images", f));
+
+    document.querySelector(".progress").style.display="block";
+
+    fetch("", {method:"POST", body:fd})
+    .then(r=>r.text())
+    .then(()=> alert("Product Saved"))
+};
+
+</script>
+
+</body>
+</html>

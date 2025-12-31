@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Seller Dashboard</title>
+
+<style>
+
+body{
+    font-family: Arial;
+    background:#f4f6fb;
+    padding:18px;
+}
+
+/* Main container */
+.wrapper{
+    max-width:900px;
+    margin:auto;
+}
+
+/* heading */
+h1{
+    text-align:center;
+    margin-bottom:10px;
+}
+
+/* white card box */
+.card{
+    background:white;
+    padding:18px;
+    border-radius:16px;
+    box-shadow:0 10px 25px rgba(0,0,0,.07);
+    margin-bottom:12px;
+}
+
+/* status line */
+small{
+    color:#666;
+}
+
+/* button row */
+.btn-row{
+    display:flex;
+    gap:10px;
+    margin-top:10px;
+}
+
+/* buttons */
+.btn{
+    border-radius:12px;
+    text-decoration:none;
+    padding:10px 16px;
+    font-size:15px;
+    display:inline-block;
+}
+
+.btn-blue{
+    background:#2563eb;
+    color:white;
+}
+
+.btn-green{
+    background:#16a34a;
+    color:white;
+}
+
+.btn-red{
+    background:#dc2626;
+    color:white;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="wrapper">
+
+<h1>Seller Dashboard</h1>
+
+<div class="card">
+    <b>Welcome, {{ request.user.username }}</b><br>
+    <small>Verified Seller</small>
+</div>
+
+<div class="card">
+    <b>Business Panel</b>
+
+    <div class="btn-row">
+
+        <a class="btn btn-green" href="/users/seller/add-product/">
+            ➕ Add Product
+        </a>
+
+        <a class="btn btn-blue" href="/products/list/">
+            📦 My Products
+        </a>
+
+        <a class="btn btn-red" href="/logout/">
+            ⛔ Logout
+        </a>
+
+    </div>
+</div>
+
+</div>
+
+</body>
+</html>
